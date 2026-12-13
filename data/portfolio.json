@@ -1,0 +1,56 @@
+{
+  "portfolio_name": "Academic Sample Multi-Sector Portfolio",
+  "is_sample_data": true,
+  "currency": "USD",
+  "data_disclaimer": "Illustrative sample historical purchase entries for academic Mini Project 3. Does not represent live market prices or personalized financial advice.",
+  "assets": [
+    {
+      "symbol": "AAPL",
+      "sector": "Technology",
+      "quantity": 15,
+      "purchase_price": 175.0,
+      "total_invested": 2625.0,
+      "purchase_date": "2024-03-15"
+    },
+    {
+      "symbol": "MSFT",
+      "sector": "Technology",
+      "quantity": 6,
+      "purchase_price": 410.0,
+      "total_invested": 2460.0,
+      "purchase_date": "2024-04-10"
+    },
+    {
+      "symbol": "JNJ",
+      "sector": "Healthcare",
+      "quantity": 12,
+      "purchase_price": 155.0,
+      "total_invested": 1860.0,
+      "purchase_date": "2024-05-02"
+    },
+    {
+      "symbol": "JPM",
+      "sector": "Financials",
+      "quantity": 10,
+      "purchase_price": 195.0,
+      "total_invested": 1950.0,
+      "purchase_date": "2024-06-18"
+    },
+    {
+      "symbol": "XOM",
+      "sector": "Energy",
+      "quantity": 14,
+      "purchase_price": 112.0,
+      "total_invested": 1568.0,
+      "purchase_date": "2024-07-09"
+    },
+    {
+      "symbol": "PG",
+      "sector": "Consumer Staples",
+      "quantity": 8,
+      "purchase_price": 165.0,
+      "total_invested": 1320.0,
+      "purchase_date": "2024-08-22"
+    }
+  ]
+}

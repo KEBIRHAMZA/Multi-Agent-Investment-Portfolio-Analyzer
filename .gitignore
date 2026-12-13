@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+reports/*.md
+!reports/.gitkeep
+data/uploaded_portfolio.json
+frontend/node_modules/
+frontend/dist/
+frontend/.env
