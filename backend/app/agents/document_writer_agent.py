@@ -14,8 +14,8 @@ from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.config.settings import get_llm, get_settings
-from app.graph.state import PortfolioState
+from backend.app.config.settings import get_llm, get_settings
+from backend.app.graph.state import PortfolioState
 
 SYSTEM_PROMPT = """You are an academic Financial Portfolio Analyst writing a clear, objective Markdown investment report.
 

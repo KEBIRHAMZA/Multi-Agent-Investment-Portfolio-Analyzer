@@ -12,11 +12,28 @@ from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
 
 # Load .env from project root if present without overriding real environment variables.
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(PROJECT_ROOT / ".env", override=False)
+
+
+def _clear_unusable_ssl_key_log() -> None:
+    """Remove an inherited SSLKEYLOGFILE that Python cannot open."""
+    key_log_path = os.getenv("SSLKEYLOGFILE")
+    if not key_log_path:
+        return
+
+    try:
+        with open(key_log_path, "a", encoding="utf-8"):
+            pass
+    except OSError:
+        os.environ.pop("SSLKEYLOGFILE", None)
+
+
+_clear_unusable_ssl_key_log()
+
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 
 @dataclass(frozen=True)

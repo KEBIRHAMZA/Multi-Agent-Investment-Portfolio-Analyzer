@@ -12,7 +12,7 @@ from typing import Any
 
 from langchain_tavily import TavilySearch
 
-from app.config.settings import get_settings
+from backend.app.config.settings import get_settings
 
 
 def build_market_search_query(portfolio_analysis: dict[str, Any]) -> str:

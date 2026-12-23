@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.config.settings import get_settings
-from app.graph.state import PortfolioState
-from app.tools.portfolio_tools import analyze_portfolio_metrics, load_portfolio_json
+from backend.app.config.settings import get_settings
+from backend.app.graph.state import PortfolioState
+from backend.app.tools.portfolio_tools import analyze_portfolio_metrics, load_portfolio_json
 
 
 def read_portfolio_node(state: PortfolioState) -> dict[str, Any]:

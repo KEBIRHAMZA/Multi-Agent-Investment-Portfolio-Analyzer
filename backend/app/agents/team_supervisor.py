@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.graph.state import PortfolioState
+from backend.app.graph.state import PortfolioState
 
 
 def _build_writer_brief(state: PortfolioState) -> dict[str, Any]:

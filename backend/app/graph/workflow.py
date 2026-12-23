@@ -6,15 +6,15 @@ from typing import Any
 
 from langgraph.graph import END, START, StateGraph
 
-from app.agents import (
+from backend.app.agents import (
     document_writer_node,
     read_portfolio_node,
     route_from_supervisor,
     search_node,
     team_supervisor_node,
 )
-from app.config.settings import get_settings
-from app.graph.state import PortfolioState
+from backend.app.config.settings import get_settings
+from backend.app.graph.state import PortfolioState
 
 
 def build_portfolio_graph():

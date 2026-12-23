@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.graph.state import PortfolioState
-from app.tools.search_tools import build_market_search_query, run_market_search
+from backend.app.graph.state import PortfolioState
+from backend.app.tools.search_tools import build_market_search_query, run_market_search
 
 
 def search_node(state: PortfolioState) -> dict[str, Any]:

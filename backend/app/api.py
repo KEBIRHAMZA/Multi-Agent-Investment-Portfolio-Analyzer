@@ -14,10 +14,10 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from app.config.settings import get_settings
-from app.graph.state import PortfolioState
-from app.graph.workflow import build_portfolio_graph
-from app.tools.portfolio_tools import analyze_portfolio_metrics, load_portfolio_json
+from backend.app.config.settings import get_settings
+from backend.app.graph.state import PortfolioState
+from backend.app.graph.workflow import build_portfolio_graph
+from backend.app.tools.portfolio_tools import analyze_portfolio_metrics, load_portfolio_json
 
 app = FastAPI(
     title="Multi-Agent Investment Portfolio Analyzer API",

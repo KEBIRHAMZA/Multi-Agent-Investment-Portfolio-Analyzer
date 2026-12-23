@@ -32,6 +32,8 @@ The goal of this project is to demonstrate **collaborative multi-agent orchestra
 
 ## 3. Multi-Agent Architecture
 
+![System Architecture Diagram](images/Architecture.png)
+
 ```mermaid
 flowchart TD
     User["User / CLI (main.py)"] --> Start(["START"])
@@ -51,22 +53,22 @@ flowchart TD
 
 ### Explanation of Each Agent
 
-1. **Team Supervisor (`app/agents/team_supervisor.py`)**
+1. **Team Supervisor (`backend/app/agents/team_supervisor.py`)**
    - Central workflow coordinator implemented as a LangGraph node with a deterministic conditional router (`route_from_supervisor`).
    - Initializes the workflow, dispatches the Read Portfolio Agent, dispatches the Search Agent, collects both outputs into a coordinated `writer_brief`, dispatches the Document Writer Agent, and terminates the graph once the report is saved.
    - Uses zero LLM calls for routing decisions.
 
-2. **Read Portfolio Agent (`app/agents/read_portfolio_agent.py`)**
+2. **Read Portfolio Agent (`backend/app/agents/read_portfolio_agent.py`)**
    - Reads and validates `data/portfolio.json` (or a custom JSON path).
-   - Computes total invested capital, per-asset allocation percentages, sector breakdowns, purchase date ranges, and basic concentration/diversification risk flags using pure Python (`app/tools/portfolio_tools.py`).
+   - Computes total invested capital, per-asset allocation percentages, sector breakdowns, purchase date ranges, and basic concentration/diversification risk flags using pure Python (`backend/app/tools/portfolio_tools.py`).
    - Does **not** call Gemini for arithmetic.
 
-3. **Search Agent (`app/agents/search_agent.py`)**
+3. **Search Agent (`backend/app/agents/search_agent.py`)**
    - Builds one consolidated financial search query from the top portfolio tickers and sectors.
-   - Calls the Tavily Search API (`app/tools/search_tools.py`) with a bounded `max_results` limit to retrieve summarized market trends and source URLs.
+   - Calls the Tavily Search API (`backend/app/tools/search_tools.py`) with a bounded `max_results` limit to retrieve summarized market trends and source URLs.
    - Handles API errors or unavailability gracefully without inventing market data.
 
-4. **Document Writer Agent (`app/agents/document_writer_agent.py`)**
+4. **Document Writer Agent (`backend/app/agents/document_writer_agent.py`)**
    - Receives the Supervisor's coordinated `writer_brief` (exact Python calculations + Tavily market snippets and URLs).
    - Uses the shared Google Gemini instance (`get_llm()`) to generate a structured 7-section Markdown report (`Introduction on Market Landscape`, `Portfolio Overview`, `Investment Strategy`, `Performance Analysis`, `Recommendations`, `Conclusion`, `References`).
    - Saves the generated report automatically inside the `reports/` directory.
@@ -75,7 +77,7 @@ flowchart TD
 
 ## 4. LangGraph Workflow & Shared State Communication
 
-All four agents communicate through a single shared `PortfolioState` TypedDict (`app/graph/state.py`):
+All four agents communicate through a single shared `PortfolioState` TypedDict (`backend/app/graph/state.py`):
 
 1. **Start:** `main.py` initializes `PortfolioState` with `portfolio_path` and `reports_dir` and invokes the compiled `StateGraph`.
 2. **Supervisor Init:** `team_supervisor_node` checks `state` and routes to `read_portfolio_agent`.
@@ -87,30 +89,45 @@ All four agents communicate through a single shared `PortfolioState` TypedDict (
 
 ---
 
-## 5. Project Structure
+## 5. System Diagrams
+
+### Principal Use Case Diagram
+![Principal Use Case Diagram](images/Usecase.png)
+
+### Principal Sequence Diagram
+![Principal Sequence Diagram](images/SequenceDiagram.png)
+
+### Simple Project Class Diagram
+![Simple Project Class Diagram](images/ClassDiagram.png)
+
+---
+
+## 6. Project Structure
 
 ```text
 .
-├── app/
+├── backend/
 │   ├── __init__.py
-│   ├── api.py                         # Minimal FastAPI wrapper for frontend integration
-│   ├── agents/
-│   │   ├── __init__.py
-│   │   ├── document_writer_agent.py   # Gemini report generation & file saving
-│   │   ├── read_portfolio_agent.py    # JSON reading & Python financial calculations
-│   │   ├── search_agent.py            # Tavily market search & URL extraction
-│   │   └── team_supervisor.py         # Central LangGraph coordinator & router
-│   ├── config/
-│   │   ├── __init__.py
-│   │   └── settings.py                # Env settings & shared cached Gemini model
-│   ├── graph/
-│   │   ├── __init__.py
-│   │   ├── state.py                   # Shared LangGraph PortfolioState schema
-│   │   └── workflow.py                # StateGraph definition & runner
-│   └── tools/
+│   ├── main.py                        # Backend CLI entry point
+│   ├── requirements.txt               # Backend Python dependencies
+│   └── app/
 │       ├── __init__.py
-│       ├── portfolio_tools.py         # Pure Python JSON loader & risk metrics
-│       └── search_tools.py            # Bounded Tavily Search wrapper
+│       ├── api.py                     # FastAPI wrapper for frontend integration
+│       ├── agents/
+│       │   ├── document_writer_agent.py
+│       │   ├── read_portfolio_agent.py
+│       │   ├── search_agent.py
+│       │   └── team_supervisor.py
+│       ├── config/
+│       │   └── settings.py
+│       ├── graph/
+│       │   ├── state.py
+│       │   └── workflow.py
+│       └── tools/
+│           ├── portfolio_tools.py
+│           └── search_tools.py
+├── app/
+│   └── __init__.py                    # Compatibility alias for backend.app
 ├── data/
 │   └── portfolio.json                 # Sample 6-asset, 5-sector academic portfolio
 ├── frontend/                          # React + Vite + Tailwind CSS financial dashboard
@@ -120,20 +137,25 @@ All four agents communicate through a single shared `PortfolioState` TypedDict (
 │   │   └── pages/                     # Dashboard, Portfolio, AI Analysis, Results
 │   ├── .env.example                   # Frontend API URL template
 │   └── package.json
+├── images/
+│   ├── Architecture.png               # System architecture diagram
+│   ├── ClassDiagram.png               # Simplified project class diagram
+│   ├── SequenceDiagram.png            # Principal sequence diagram
+│   └── Usecase.png                    # Principal use case diagram
 ├── reports/
 │   └── .gitkeep                       # Generated Markdown reports appear here
 ├── tests/
 │   ├── test_api.py                    # FastAPI endpoint integration tests
 │   └── test_portfolio_analyzer.py     # Unit & graph integration tests
 ├── .env.example                       # Template for API keys and Gemini model name
-├── main.py                            # CLI entry point
-├── requirements.txt                   # Project dependencies
+├── main.py                            # Compatibility CLI entry point
+├── requirements.txt                   # Includes backend/requirements.txt
 └── README.md                          # Project documentation
 ```
 
 ---
 
-## 6. Installation Instructions
+## 7. Installation Instructions
 
 1. **Create and activate a virtual environment:**
 
@@ -152,7 +174,7 @@ All four agents communicate through a single shared `PortfolioState` TypedDict (
 
 ---
 
-## 7. API Key Configuration
+## 8. API Key Configuration
 
 1. Copy `.env.example` to `.env`:
 
@@ -169,13 +191,13 @@ All four agents communicate through a single shared `PortfolioState` TypedDict (
    TAVILY_MAX_RESULTS=4
    ```
 
-   - **Google Gemini API Key:** Obtain from Google AI Studio.
-   - **Tavily API Key:** Obtain from [tavily.com](https://tavily.com/).
-   - **`GEMINI_MODEL`:** Optional override (defaults to `gemini-2.5-flash`).
+- **Google Gemini API Key:** Obtain from Google AI Studio.
+- **Tavily API Key:** Obtain from [tavily.com](https://tavily.com/).
+- **`GEMINI_MODEL`:** Optional override (defaults to `gemini-2.5-flash`).
 
 ---
 
-## 8. How to Provide a Portfolio JSON File
+## 9. How to Provide a Portfolio JSON File
 
 By default, the analyzer reads `data/portfolio.json`, which contains 6 illustrative sample holdings across 5 sectors (`AAPL`, `MSFT`, `JNJ`, `JPM`, `XOM`, `PG`).
 
@@ -196,7 +218,7 @@ python main.py --portfolio path\to\my_portfolio.json
 
 ---
 
-## 9. Execution & Locating the Final Report
+## 10. Execution & Locating the Final Report
 
 Run the analyzer with the default sample portfolio:
 
@@ -227,10 +249,10 @@ Reports folder  : D:\MQL\S3\AI\Multy Agent\reports
 Running LangGraph workflow...
 
 --- Supervisor Execution Log ---
-  * Supervisor: initialized workflow; dispatching Read Portfolio Agent.
-  * Supervisor: collected portfolio metrics (6 assets, $11,783.00 total invested); dispatching Search Agent.
-  * Supervisor: collected market research (status=ok, sources=4); prepared coordinated brief for Document Writer Agent.
-  * Supervisor: verified final report at 'D:\MQL\S3\AI\Multy Agent\reports\portfolio_report_20261212_014500.md'; terminating workflow.
+- Supervisor: initialized workflow; dispatching Read Portfolio Agent.
+- Supervisor: collected portfolio metrics (6 assets, $11,783.00 total invested); dispatching Search Agent.
+- Supervisor: collected market research (status=ok, sources=4); prepared coordinated brief for Document Writer Agent.
+- Supervisor: verified final report at 'D:\MQL\S3\AI\Multy Agent\reports\portfolio_report_20261212_014500.md'; terminating workflow.
 
 --- Agent Collaboration Sequence ---
   Team Supervisor (Init) -> Read Portfolio Agent -> Team Supervisor (Dispatch Search) -> Search Agent -> Team Supervisor (Coordinate Results) -> Document Writer Agent -> Team Supervisor (Complete)
@@ -244,16 +266,16 @@ Running LangGraph workflow...
 
 ---
 
-## 10. How API & Token Consumption Are Minimized
+## 11. How API & Token Consumption Are Minimized
 
-- **Single Shared Gemini Configuration:** One cached `ChatGoogleGenerativeAI` instance (`app/config/settings.py`) configured via `GEMINI_MODEL`.
+- **Single Shared Gemini Configuration:** One cached `ChatGoogleGenerativeAI` instance (`backend/app/config/settings.py`) configured via `GEMINI_MODEL`.
 - **Zero-LLM Routing & Math:** Both the Team Supervisor's state routing and the Read Portfolio Agent's calculations run deterministically in Python.
 - **Single Consolidated Tavily Search:** The Search Agent issues **one** combined search query covering the portfolio's holdings and sectors with `max_results=4` (configurable) and trims long snippets before passing them to Gemini.
 - **Single LLM Generation Call:** Only the Document Writer Agent invokes Gemini, once per run, with no agent loops or redundant re-prompts.
 
 ---
 
-## 11. Running the Web Frontend & FastAPI Backend
+## 12. Running the Web Frontend & FastAPI Backend
 
 In addition to the CLI (`python main.py`), you can launch the web dashboard backed by FastAPI.
 
@@ -262,8 +284,12 @@ In addition to the CLI (`python main.py`), you can launch the web dashboard back
 From the project root (with `.venv` activated):
 
 ```powershell
-uvicorn app.api:app --reload --port 8000
+uvicorn backend.app.api:app --reload --port 8000
 ```
+
+The legacy `uvicorn app.api:app --reload --port 8000` command remains supported through the root compatibility package.
+
+If Windows reports `PermissionError` for `SSLKEYLOGFILE`, the backend automatically removes that unusable inherited setting before loading the Gemini/AIOHTTP dependencies. No `.env` change is required.
 
 Available endpoints:
 - `GET /api/health` — Backend & key configuration status (keys are never exposed)
@@ -275,6 +301,8 @@ Available endpoints:
 - `GET /api/reports`, `GET /api/reports/{filename}`, `GET /api/reports/{filename}/download` — Browse and download Markdown reports
 
 ### B. Start the React Frontend
+
+Open a second PowerShell window in the project root:
 
 1. Install frontend dependencies:
 
@@ -297,9 +325,11 @@ Available endpoints:
 
 4. Open the printed local URL (typically `http://localhost:5173`) in your browser.
 
+To start the complete project, keep the backend terminal running on port 8000 and the frontend terminal running on port 5173.
+
 ---
 
-## 12. Running Tests
+## 13. Running Tests
 
 To run all backend, LangGraph workflow, and FastAPI endpoint tests (no API keys required):
 
